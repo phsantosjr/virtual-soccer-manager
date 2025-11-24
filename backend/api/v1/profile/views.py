@@ -21,6 +21,26 @@ class ProfileViewSet(viewsets.GenericViewSet):
     serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
     
+    def list(self, request):
+        """
+        Get current user profile.
+        GET /api/v1/perfil/
+        """
+        serializer = self.get_serializer(request.user)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['put'], url_path='')
+    def update_me(self, request):
+        """
+        Update current user profile.
+        PUT /api/v1/perfil/
+        """
+        serializer = self.get_serializer(request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
     @action(detail=False, methods=['put'], parser_classes=[MultiPartParser, FormParser])
     def avatar(self, request):
         """

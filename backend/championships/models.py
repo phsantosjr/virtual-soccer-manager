@@ -20,7 +20,7 @@ class Country(models.Model):
     country_code = models.CharField(max_length=3, unique=True, db_index=True)
     name = models.CharField(max_length=100, unique=True)
     continent = models.CharField(max_length=20, choices=Continent.choices)
-    flag_url = models.URLField(max_length=512, blank=True, null=True)
+    flag = models.ImageField(upload_to='flags/', blank=True, null=True)
     
     class Meta:
         verbose_name_plural = 'Countries'
@@ -65,7 +65,7 @@ class TeamFC25(models.Model):
     name = models.CharField(max_length=255, unique=True)
     country = models.ForeignKey(Country, on_delete=models.CASCADE, related_name='teams')
     type = models.CharField(max_length=20, choices=TeamType.choices)
-    crest_url = models.URLField(max_length=512, blank=True, null=True)
+    crest = models.ImageField(upload_to='crests/', blank=True, null=True)
     
     class Meta:
         verbose_name = 'Team FC25'
