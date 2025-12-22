@@ -8,14 +8,13 @@ import ChampionshipWizard from '@/components/ChampionshipWizard'
 
 export default function CreateChampionship() {
   const navigate = useNavigate()
-  const { isAdmin } = useAuth()
+  const { isAuthenticated } = useAuth()
 
   // All hooks must be called before any conditional returns
+  // RF-UI-001: Any authenticated user can create championships
   const { data: types, isLoading: typesLoading } = useQuery({
     queryKey: ['championship-types'],
     queryFn: async () => {
-      // This endpoint might need to be created in the backend
-      // For now, we'll use a mock or handle it differently
       try {
         const response = await championshipsApi.getTypes()
         return response.data
@@ -24,7 +23,7 @@ export default function CreateChampionship() {
         return []
       }
     },
-    enabled: isAdmin, // Only fetch when user is admin
+    enabled: isAuthenticated, // Fetch when user is authenticated
   })
 
   const createMutation = useMutation({
@@ -39,11 +38,11 @@ export default function CreateChampionship() {
   })
 
   // Conditional return after all hooks
-  if (!isAdmin) {
+  if (!isAuthenticated) {
     return (
       <div className="card text-center">
         <p className="text-red-600 dark:text-red-400">
-          Você não tem permissão para criar campeonatos.
+          Você precisa estar autenticado para criar campeonatos.
         </p>
       </div>
     )
@@ -56,10 +55,10 @@ export default function CreateChampionship() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 className="text-3xl font-bold text-black dark:text-white">
           Criar Novo Campeonato
         </h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-gray-600 dark:text-accent/80">
           Preencha as informações abaixo para criar um novo campeonato
         </p>
       </div>

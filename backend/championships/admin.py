@@ -11,8 +11,9 @@ class CountryAdmin(admin.ModelAdmin):
 
 @admin.register(ChampionshipType)
 class ChampionshipTypeAdmin(admin.ModelAdmin):
-    list_display = ['name', 'format_type', 'eligibility', 'eligibility_param']
-    list_filter = ['format_type', 'eligibility']
+    list_display = ['name', 'format_type', 'eligibility', 'country', 'continent']
+    list_filter = ['format_type', 'eligibility', 'continent']
+    search_fields = ['name']
 
 
 @admin.register(TeamFC25)

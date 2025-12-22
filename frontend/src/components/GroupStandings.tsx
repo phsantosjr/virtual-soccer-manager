@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { championshipsApi, GroupStanding } from '@/lib/api'
 import LoadingSpinner from './LoadingSpinner'
+import { useUserParticipant } from '@/hooks/useUserParticipant'
 
 interface GroupStandingsProps {
   championshipId: string
@@ -21,7 +22,7 @@ export default function GroupStandings({ championshipId, groups }: GroupStanding
           />
         ))
       ) : (
-        <p className="text-gray-600 dark:text-gray-400 text-center py-8">
+        <p className="text-gray-600 dark:text-accent/80 text-center py-8">
           Nenhum grupo criado ainda.
         </p>
       )}
@@ -30,6 +31,7 @@ export default function GroupStandings({ championshipId, groups }: GroupStanding
 }
 
 function GroupTable({ championshipId, groupName }: { championshipId: string; groupName: string }) {
+  const userParticipantId = useUserParticipant(championshipId)
   const { data: standings, isLoading } = useQuery({
     queryKey: ['group-standings', championshipId, groupName],
     queryFn: async () => {
@@ -56,7 +58,7 @@ function GroupTable({ championshipId, groupName }: { championshipId: string; gro
 
   return (
     <div className="overflow-x-auto">
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <h3 className="text-lg font-semibold text-black dark:text-white mb-4">
         Grupo {groupName}
       </h3>
       <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -68,13 +70,13 @@ function GroupTable({ championshipId, groupName }: { championshipId: string; gro
             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               Time
             </th>
-            <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-primary-100 dark:bg-primary-900">
+            <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-accent/30 dark:bg-accent/30">
               Pts
             </th>
-            <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-primary-50 dark:bg-primary-950">
+            <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-accent/20 dark:bg-accent/20">
               SG
             </th>
-            <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-primary-50 dark:bg-primary-950">
+            <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider bg-accent/20 dark:bg-accent/20">
               GP
             </th>
             <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -92,61 +94,71 @@ function GroupTable({ championshipId, groupName }: { championshipId: string; gro
           </tr>
         </thead>
         <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-          {sortedStandings.map((standing, index) => (
-            <tr key={standing.participant_id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-              <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                {index + 1}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap">
-                <div className="flex items-center space-x-3">
-                  {standing.team_crest_url && (
-                    <img
-                      src={standing.team_crest_url}
-                      alt={standing.team_name}
-                      className="w-8 h-8 object-contain"
-                    />
-                  )}
-                  {standing.player_avatar_url && (
-                    <img
-                      src={standing.player_avatar_url}
-                      alt={standing.player_name}
-                      className="w-6 h-6 rounded-full"
-                    />
-                  )}
-                  <div>
-                    <div className="text-sm font-medium text-gray-900 dark:text-white">
-                      {standing.team_name}
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      {standing.player_name}
+          {sortedStandings.map((standing, index) => {
+            // Ensure both are strings for comparison (participant_id is UUID string)
+            const isUserTeam = userParticipantId !== null && 
+                              standing.participant_id !== null && 
+                              String(userParticipantId) === String(standing.participant_id)
+            
+            return (
+              <tr 
+                key={standing.participant_id} 
+                className={`hover:bg-gray-50 dark:hover:bg-gray-700 ${isUserTeam ? 'bg-green-50 dark:bg-green-900/20' : ''}`}
+              >
+                <td className={`px-4 py-3 whitespace-nowrap text-sm font-medium ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {index + 1}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <div className="flex items-center space-x-3">
+                    {standing.team_crest_url && (
+                      <img
+                        src={standing.team_crest_url}
+                        alt={standing.team_name}
+                        className="w-8 h-8 object-contain"
+                      />
+                    )}
+                    {standing.player_avatar_url && (
+                      <img
+                        src={standing.player_avatar_url}
+                        alt={standing.player_name}
+                        className="w-6 h-6 rounded-full"
+                      />
+                    )}
+                    <div>
+                      <div className={`text-sm font-semibold ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                        {standing.player_name}
+                      </div>
+                      <div className={`text-xs ${isUserTeam ? 'text-green-500 dark:text-green-400' : 'text-gray-500 dark:text-accent/80'}`}>
+                        {standing.team_name}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-center text-sm font-semibold text-gray-900 dark:text-white bg-primary-100 dark:bg-primary-900">
-                {standing.points}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-900 dark:text-white bg-primary-50 dark:bg-primary-950">
-                {standing.goal_difference > 0 ? '+' : ''}
-                {standing.goal_difference}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-900 dark:text-white bg-primary-50 dark:bg-primary-950">
-                {standing.goals_for}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-900 dark:text-white">
-                {standing.matches_played}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-900 dark:text-white">
-                {standing.wins}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-900 dark:text-white">
-                {standing.draws}
-              </td>
-              <td className="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-900 dark:text-white">
-                {standing.losses}
-              </td>
-            </tr>
-          ))}
+                </td>
+                <td className={`px-4 py-3 whitespace-nowrap text-center text-sm font-semibold bg-accent/30 dark:bg-accent/30 ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {standing.points}
+                </td>
+                <td className={`px-4 py-3 whitespace-nowrap text-center text-sm bg-accent/20 dark:bg-accent/20 ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {standing.goal_difference > 0 ? '+' : ''}
+                  {standing.goal_difference}
+                </td>
+                <td className={`px-4 py-3 whitespace-nowrap text-center text-sm bg-accent/20 dark:bg-accent/20 ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {standing.goals_for}
+                </td>
+                <td className={`px-4 py-3 whitespace-nowrap text-center text-sm ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {standing.matches_played}
+                </td>
+                <td className={`px-4 py-3 whitespace-nowrap text-center text-sm ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {standing.wins}
+                </td>
+                <td className={`px-4 py-3 whitespace-nowrap text-center text-sm ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {standing.draws}
+                </td>
+                <td className={`px-4 py-3 whitespace-nowrap text-center text-sm ${isUserTeam ? 'text-green-600 dark:text-green-400' : 'text-black dark:text-white'}`}>
+                  {standing.losses}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>

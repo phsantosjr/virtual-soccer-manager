@@ -31,6 +31,16 @@ class Match(models.Model):
     stage = models.CharField(max_length=20, choices=MatchStage.choices)
     status = models.CharField(max_length=20, choices=MatchStatus.choices, default=MatchStatus.SCHEDULED)
     scheduled_time = models.DateTimeField(blank=True, null=True)
+    
+    # Match result fields (moved from MatchResult model)
+    score_home = models.IntegerField(blank=True, null=True, help_text='Goals scored by home team')
+    score_away = models.IntegerField(blank=True, null=True, help_text='Goals scored by away team')
+    penalty_score_home = models.IntegerField(blank=True, null=True, help_text='Penalty goals scored by home team (for knockout matches)')
+    penalty_score_away = models.IntegerField(blank=True, null=True, help_text='Penalty goals scored by away team (for knockout matches)')
+    is_walkover = models.BooleanField(default=False, help_text='True if winner was decided by default (W.O.)')
+    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='reported_matches', blank=True, null=True)
+    reported_at = models.DateTimeField(blank=True, null=True, help_text='Timestamp of result entry')
+    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -45,17 +55,6 @@ class Match(models.Model):
         return f'{self.championship.title} - {self.player_home.team_name} vs {self.player_away.team_name}'
 
 
-class MatchResult(models.Model):
-    """Match outcomes (1:1 relationship with Match)."""
-    match = models.OneToOneField(Match, on_delete=models.CASCADE, primary_key=True, related_name='result')
-    score_home = models.IntegerField()
-    score_away = models.IntegerField()
-    is_walkover = models.BooleanField(default=False)
-    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='reported_results')
-    reported_at = models.DateTimeField(auto_now_add=True)
-    
-    def __str__(self):
-        return f'{self.match} - {self.score_home}x{self.score_away}'
 
 
 class GroupStanding(models.Model):

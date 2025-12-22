@@ -20,6 +20,8 @@ export default {
           800: '#075985',
           900: '#0c4a6e',
         },
+        accent: 'rgb(0, 128, 0)',
+        header: '#ccdd33',
       },
     },
   },

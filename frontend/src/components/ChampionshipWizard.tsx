@@ -52,6 +52,53 @@ export default function ChampionshipWizard({
 
   const selectedType = types.find((t) => t.id === parseInt(formData.type_id))
 
+  // Helper function to translate eligibility types
+  const getEligibilityLabel = (eligibility: string) => {
+    const labels: Record<string, string> = {
+      COUNTRY: 'País Específico',
+      CONTINENT: 'Continente',
+      GLOBAL_ALL: 'Todos os Times',
+      WORLD_CUP: 'Copa do Mundo (Apenas Seleções)',
+    }
+    return labels[eligibility] || eligibility
+  }
+
+  // Helper function to translate continent names
+  const getContinentLabel = (continent: string | null) => {
+    if (!continent) return ''
+    const labels: Record<string, string> = {
+      ASIA: 'Ásia',
+      EUROPE: 'Europa',
+      SOUTH_AMERICA: 'América do Sul',
+      NORTH_AMERICA: 'América do Norte',
+      AFRICA: 'África',
+      OCEANIA: 'Oceania',
+    }
+    return labels[continent] || continent
+  }
+
+  // Helper function to get eligibility description
+  const getEligibilityDescription = () => {
+    if (!selectedType) return null
+
+    switch (selectedType.eligibility) {
+      case 'COUNTRY':
+        return selectedType.country_name
+          ? `Apenas times do país: ${selectedType.country_name}`
+          : 'País não especificado'
+      case 'CONTINENT':
+        return selectedType.continent
+          ? `Apenas times do continente: ${getContinentLabel(selectedType.continent)}`
+          : 'Continente não especificado'
+      case 'GLOBAL_ALL':
+        return 'Todos os times (clubes e seleções) de qualquer país podem participar'
+      case 'WORLD_CUP':
+        return 'Apenas seleções nacionais (NATIONAL_TEAM) de qualquer país podem participar'
+      default:
+        return null
+    }
+  }
+
   return (
     <div className="card max-w-3xl mx-auto">
       {/* Progress Steps */}
@@ -62,17 +109,19 @@ export default function ChampionshipWizard({
               <div
                 className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-colors ${
                   step >= s
-                    ? 'bg-primary-600 border-primary-600 text-white'
+                    ? 'border-accent text-white'
                     : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
                 }`}
+                style={step >= s ? { backgroundColor: 'rgb(0, 128, 0)', borderColor: 'rgb(0, 128, 0)' } : {}}
               >
                 {s}
               </div>
               {s < 3 && (
                 <div
                   className={`flex-1 h-1 mx-2 transition-colors ${
-                    step > s ? 'bg-primary-600' : 'bg-gray-300 dark:bg-gray-600'
+                    step > s ? '' : 'bg-gray-300 dark:bg-gray-600'
                   }`}
+                  style={step > s ? { backgroundColor: 'rgb(0, 128, 0)' } : {}}
                 />
               )}
             </div>
@@ -145,24 +194,42 @@ export default function ChampionshipWizard({
           </h2>
           {selectedType ? (
             <div className="space-y-4">
-              <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                <p className="font-medium text-gray-900 dark:text-white mb-2">
-                  Formato: {selectedType.format_type === 'KNOCKOUT' ? 'Mata-Mata' : 'Grupos + Mata-Mata'}
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Elegibilidade: {selectedType.eligibility}
-                </p>
-                {selectedType.eligibility_param && (
-                  <div className="mt-4">
+              <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg space-y-3">
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white mb-1">
+                    Formato:
+                  </p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {selectedType.format_type === 'KNOCKOUT' ? 'Mata-Mata' : 'Grupos + Mata-Mata'}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white mb-1">
+                    Tipo de Elegibilidade:
+                  </p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {getEligibilityLabel(selectedType.eligibility)}
+                  </p>
+                </div>
+                {getEligibilityDescription() && (
+                  <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
                     <p className="text-sm font-medium text-gray-900 dark:text-white mb-2">
-                      Parâmetros de Elegibilidade:
+                      Regra de Participação:
                     </p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {selectedType.eligibility_param}
+                      {getEligibilityDescription()}
                     </p>
                   </div>
                 )}
               </div>
+              {selectedType.eligibility === 'WORLD_CUP' && (
+                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <p className="text-sm text-blue-800 dark:text-blue-200">
+                    <strong>Nota:</strong> Este tipo de campeonato permite apenas seleções nacionais (NATIONAL_TEAM).
+                    Clubes não podem participar.
+                  </p>
+                </div>
+              )}
             </div>
           ) : (
             <p className="text-gray-600 dark:text-gray-400">

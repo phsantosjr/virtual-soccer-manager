@@ -95,17 +95,44 @@ Esta seção lista as tabelas principais envolvidas na gestão de participantes 
 
 #### 3.2. RF-PART-006: Core Draw Algorithm (Balancing by Rank)
 
-**Description:** Implementar um algoritmo de sorteio que utilize o **`rank_level`** para garantir que os grupos sejam balanceados em termos de força dos jogadores ("cabeças de chave").
+**Description:** Implementar um algoritmo de sorteio que utilize o **`rank_level`** para garantir que os grupos sejam balanceados em termos de força dos jogadores ("cabeças de chave") e em tamanho.
 
 **Technical Details (Logic):**
-1.  **Pot Classification (Seeding):** Os jogadores devem ser divididos em **Potes (Pots)** com base no seu `rank_level` (Ex: `rank_level = 5` vai para o Pote 1, `rank_level = 4` vai para o Pote 2).
-2.  **Number of Groups:** O número de grupos é determinado por $N_{groups} = \text{max\_participants} / \text{players\_per\_group}$.
-3.  **Random Distribution:**
-    * Iterar por cada Pote.
-    * Selecionar jogadores **aleatoriamente** de cada Pote.
-    * Atribuir o jogador ao próximo grupo disponível (A, B, C, ...).
-    * O objetivo é garantir que cada grupo tenha um jogador de cada Pote, ou o mais próximo disso, balanceando a força.
+
+1.  **Pot Classification (Seeding):** Os jogadores devem ser divididos em **Potes (Pots)** com base no seu `rank_level` (Ex: `rank_level = 5` vai para o Pote 1, `rank_level = 4` vai para o Pote 2, etc.).
+
+2.  **Group Size Calculation:**
+    * **Target:** 4 jogadores por grupo (configurável).
+    * **Cálculo do número de grupos:**
+      * Se `max_participants` é divisível por `players_per_group`: 
+        * $N_{groups} = \frac{\text{max\_participants}}{\text{players\_per\_group}}$
+        * Todos os grupos terão exatamente `players_per_group` jogadores.
+      * Caso contrário:
+        * $N_{groups} = \lceil \frac{\text{max\_participants}}{\text{players\_per\_group}} \rceil$
+        * Distribuição balanceada: alguns grupos terão $\lfloor \frac{\text{max\_participants}}{N_{groups}} \rfloor + 1$ jogadores, outros terão $\lfloor \frac{\text{max\_participants}}{N_{groups}} \rfloor$.
+    * **Exemplos:**
+      * 8 jogadores → 2 grupos de 4 jogadores cada.
+      * 10 jogadores → 3 grupos (4, 3, 3 jogadores).
+      * 12 jogadores → 3 grupos de 4 jogadores cada.
+
+3.  **Balanced Distribution Algorithm:**
+    * Para cada Pote (ordenado por `rank_level` descendente):
+      * Embaralhar aleatoriamente os jogadores do pote.
+      * Calcular quantos jogadores de cada pote cada grupo deve receber:
+        * $players\_per\_group\_from\_pot = \lfloor \frac{pot\_size}{N_{groups}} \rfloor$
+        * $remainder = pot\_size \bmod N_{groups}$
+        * Os primeiros `remainder` grupos recebem um jogador extra.
+      * Distribuir os jogadores de forma round-robin balanceada, garantindo que:
+        * Cada grupo recebe aproximadamente a mesma quantidade de jogadores de cada pote.
+        * O tamanho final de cada grupo corresponde ao tamanho alvo calculado.
+    * **Validação:** Após a distribuição, verificar que cada grupo tem exatamente o número de jogadores alvo.
+
 4.  **Persistence:** Inserir o resultado final do sorteio na tabela **`championship_groups`**.
+
+**Benefits:**
+* ✅ **Grupos balanceados em tamanho:** Todos os grupos têm o mesmo número de jogadores (quando possível).
+* ✅ **Grupos balanceados em força:** Cada grupo recebe jogadores de todos os potes de forma equilibrada.
+* ✅ **Distribuição justa:** Minimiza diferenças de tamanho entre grupos quando não é possível divisão perfeita.
 
 
 #### 3.3. RF-PART-007: Display Groups
@@ -115,6 +142,61 @@ Esta seção lista as tabelas principais envolvidas na gestão de participantes 
 **Technical Details:**
 * **Endpoint:** `GET /api/v1/championships/{id}/groups` (Acessível a todos os usuários autenticados).
 * **Data Structure:** A resposta deve ser uma lista de grupos, onde cada grupo contém a lista dos jogadores alocados, seus `team_name`, `crest_url` e `avatar_url`.
+
+---
+
+### 4. Group Stage Match Generation (RF-GAME-001)
+
+#### 4.1. RF-GAME-001: Automatic Group Match Generation with Round-Robin Scheduling
+
+**Description:** Gerar automaticamente todas as partidas necessárias para a fase de grupos após o sorteio ser concluído, utilizando algoritmo **Round-Robin** para distribuir os jogos em rodadas equilibradas.
+
+**Technical Details:**
+
+* **Trigger:** Executado automaticamente após o sucesso de `POST /api/v1/championships/{id}/draw-groups` (RF-PART-005).
+* **Pre-Check:**
+    1. `championships.status` deve ser `IN_PROGRESS`.
+    2. Deleta todas as partidas existentes da fase de grupos do campeonato antes de criar novas (evita duplicatas).
+* **Algorithm: Round-Robin Tournament**
+    1. **Para cada grupo:**
+        * Gera todos os pares possíveis: cada jogador joga contra todos os outros jogadores do grupo **exatamente uma vez**.
+        * Total de partidas por grupo: $N_{matches} = \frac{N \times (N-1)}{2}$, onde $N$ é o número de jogadores no grupo.
+    2. **Distribuição em Rodadas:**
+        * Utiliza algoritmo **Round-Robin** clássico para distribuir os jogos em rodadas.
+        * **Número de rodadas:** 
+          * Se $N$ é par: $N_{rounds} = N - 1$
+          * Se $N$ é ímpar: $N_{rounds} = N$ (um time fica de "bye" por rodada)
+        * **Regra fundamental:** Cada time joga **exatamente uma vez por rodada** (quando possível).
+    3. **Algoritmo de Rotação:**
+        * **Rodada 1:** Emparelha times: (1 vs N), (2 vs N-1), (3 vs N-2), ...
+        * **Rodadas seguintes:** Rotaciona os times (exceto o primeiro que fica fixo), movendo o último time para a segunda posição e deslocando os demais.
+        * Garante que todos os confrontos sejam distribuídos de forma equilibrada.
+    4. **Exemplos:**
+        * **4 times (A, B, C, D):** 3 rodadas
+          * Rodada 1: (A vs D), (B vs C)
+          * Rodada 2: (A vs C), (D vs B)
+          * Rodada 3: (A vs B), (C vs D)
+        * **5 times (A, B, C, D, E):** 5 rodadas
+          * Rodada 1: (B vs E), (C vs D) — A de bye
+          * Rodada 2: (A vs E), (B vs C) — D de bye
+          * Rodada 3: (A vs D), (E vs C) — B de bye
+          * Rodada 4: (A vs C), (D vs B) — E de bye
+          * Rodada 5: (A vs B), (D vs E) — C de bye
+* **Persistence:** 
+    * Insere registros na tabela **`matches`** com:
+      * `stage = GROUP_STAGE`
+      * `status = SCHEDULED`
+      * `round_number` = número da rodada (1, 2, 3, ...)
+      * `group_name` = identificador do grupo
+* **Idempotência:** 
+    * A task pode ser executada múltiplas vezes sem criar duplicatas.
+    * Sempre deleta partidas existentes antes de criar novas.
+
+**Benefits:**
+* ✅ Distribuição equilibrada: todos os times jogam na mesma rodada (quando possível).
+* ✅ Sem repetições: cada par de times joga apenas uma vez.
+* ✅ Otimização de rodadas: minimiza o número de rodadas necessárias.
+* ✅ Sem duplicatas: proteção contra execuções múltiplas da task.
 
 ---
 

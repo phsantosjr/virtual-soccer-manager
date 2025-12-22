@@ -34,10 +34,10 @@ export default function TeamsList() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 className="text-3xl font-bold text-black dark:text-white">
           Times
         </h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-gray-600 dark:text-accent/80">
           Lista de todos os times disponíveis
         </p>
       </div>
@@ -53,7 +53,7 @@ export default function TeamsList() {
               placeholder="Buscar times..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-accent focus:border-transparent"
             />
           </div>
 
@@ -72,13 +72,13 @@ export default function TeamsList() {
           <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
             <div className="flex flex-wrap gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
                   Tipo
                 </label>
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-accent focus:border-transparent"
                 >
                   <option value="">Todos</option>
                   <option value="CLUB">Clubes</option>
@@ -116,7 +116,7 @@ export default function TeamsList() {
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-lg text-gray-900 dark:text-white truncate">
+                  <h3 className="font-semibold text-lg text-black dark:text-white truncate">
                     {team.name}
                   </h3>
                   <div className="flex items-center space-x-2 mt-1">
@@ -143,7 +143,7 @@ export default function TeamsList() {
           ))
         ) : (
           <div className="col-span-full text-center py-12">
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-gray-600 dark:text-accent/80">
               {search || typeFilter
                 ? 'Nenhum time encontrado com os filtros aplicados'
                 : 'Nenhum time encontrado'}

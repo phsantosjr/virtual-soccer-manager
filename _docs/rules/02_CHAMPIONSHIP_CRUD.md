@@ -14,7 +14,7 @@ Todos os nomes de campos estão em inglês para padronização.
 | `country_code` | VARCHAR(3) | UNIQUE | NOT NULL | ISO Code (e.g., "BRA", "ESP"). |
 | `name` | VARCHAR(100) | UNIQUE | NOT NULL | Nome de exibição. |
 | `continent` | ENUM | | NOT NULL | Valores: `ASIA`, `EUROPE`, `SOUTH_AMERICA`, etc. |
-| `flag_url` | VARCHAR(512) | | NULLABLE | URL pública da imagem da bandeira. |
+| `flag` | IMAGE | | NULLABLE | Imagem da bandeira do país. |
 
 #### 1.2. `championship_types` (Lookup Table)
 
@@ -23,8 +23,15 @@ Todos os nomes de campos estão em inglês para padronização.
 | `id` | INT | **PK** | NOT NULL | Internal ID. |
 | `name` | VARCHAR(100) | UNIQUE | NOT NULL | Nome do tipo (ex: "World Cup"). |
 | `format_type`| ENUM | | NOT NULL | Valores: `KNOCKOUT`, `GROUPS_AND_KNOCKOUT`. |
-| `eligibility` | ENUM | | NOT NULL | **Regra de seleção dos times.** Valores: `COUNTRY`, `CONTINENT`, `GLOBAL_ALL`. |
-| `eligibility_param` | VARCHAR(50) | | NULLABLE | O valor para a regra (ex: `BRA` para COUNTRY, `EUROPE` para CONTINENT). |
+| `eligibility` | ENUM | | NOT NULL | **Regra de seleção dos times.** Valores: `COUNTRY`, `CONTINENT`, `GLOBAL_ALL`, `WORLD_CUP`. |
+| `country_id` | INT | **FK** (`countries.id`) | NULLABLE | País específico (obrigatório quando `eligibility = COUNTRY`). |
+| `continent` | ENUM | | NULLABLE | Continente específico (obrigatório quando `eligibility = CONTINENT`). Valores: `ASIA`, `EUROPE`, `SOUTH_AMERICA`, etc. |
+
+**Regras de Validação:**
+- **`COUNTRY`**: Requer `country_id` obrigatório, `continent` deve ser NULL.
+- **`CONTINENT`**: Requer `continent` obrigatório, `country_id` deve ser NULL.
+- **`GLOBAL_ALL`**: `country_id` e `continent` devem ser NULL (permite todos os times).
+- **`WORLD_CUP`**: `country_id` e `continent` devem ser NULL (permite apenas times do tipo `NATIONAL_TEAM`).
 
 #### 1.3. `teams_fc25` (Global Catalog)
 
@@ -34,7 +41,7 @@ Todos os nomes de campos estão em inglês para padronização.
 | `name` | VARCHAR(255) | UNIQUE | NOT NULL | Nome do time. |
 | `country_id` | INT | **FK** (`countries.id`) | NOT NULL | Link para o país. |
 | `type` | ENUM | | NOT NULL | Valores: `CLUB`, `NATIONAL_TEAM`. |
-| `crest_url` | VARCHAR(512) | | NULLABLE | URL pública da imagem do escudo (crest/logo) do time. |
+| `crest` | IMAGE | | NULLABLE | Imagem do escudo (crest/logo) do time. |
 
 #### 1.4. `championships` (Main Object)
 
@@ -113,9 +120,10 @@ Todos os nomes de campos estão em inglês para padronização.
 **Technical Details (Backend Service):**
 * **Endpoint:** `GET /api/v1/championships/{championship_id}/available-teams`.
 * **Query Logic (Dynamic SQL/ORMs):**
-    * Fetch `eligibility` and `eligibility_param` for the current championship.
-    * **If `eligibility` = `COUNTRY`:** Filter `teams_fc25` by `country_id` corresponding to the `eligibility_param` (`country_code`).
-    * **If `eligibility` = `CONTINENT`:** Filter `teams_fc25` by `country_id` where the associated `countries.continent` matches the `eligibility_param`.
-    * **If `eligibility` = `GLOBAL_ALL`:** Return all `teams_fc25` records.
+    * Fetch `eligibility`, `country_id`, and `continent` from the championship's `type` (via `championship_types`).
+    * **If `eligibility` = `COUNTRY`:** Filter `teams_fc25` by `country_id` matching the `championship_types.country_id`.
+    * **If `eligibility` = `CONTINENT`:** Filter `teams_fc25` by `country_id` where the associated `countries.continent` matches `championship_types.continent`.
+    * **If `eligibility` = `GLOBAL_ALL`:** Return all `teams_fc25` records (both `CLUB` and `NATIONAL_TEAM`).
+    * **If `eligibility` = `WORLD_CUP`:** Filter `teams_fc25` where `type = 'NATIONAL_TEAM'` (seleções nacionais de todos os países).
 * **Uniqueness Constraint:** The final list **must exclude** any team that already has a record in the `selected_teams` table for this championship.
-* **Response:** Include `teams_fc25.name`, `teams_fc25.crest_url`, and the associated `countries.flag_url` for frontend display.
+* **Response:** Include `teams_fc25.name`, `teams_fc25.crest`, and the associated `countries.flag` for frontend display.

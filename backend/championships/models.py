@@ -39,6 +39,7 @@ class EligibilityType(models.TextChoices):
     COUNTRY = 'COUNTRY', 'Country'
     CONTINENT = 'CONTINENT', 'Continent'
     GLOBAL_ALL = 'GLOBAL_ALL', 'Global All'
+    WORLD_CUP = 'WORLD_CUP', 'World Cup'
 
 
 class ChampionshipType(models.Model):
@@ -46,10 +47,41 @@ class ChampionshipType(models.Model):
     name = models.CharField(max_length=100, unique=True)
     format_type = models.CharField(max_length=20, choices=FormatType.choices)
     eligibility = models.CharField(max_length=20, choices=EligibilityType.choices)
-    eligibility_param = models.CharField(max_length=50, blank=True, null=True)
+    country = models.ForeignKey(Country, on_delete=models.PROTECT, blank=True, null=True, related_name='championship_types')
+    continent = models.CharField(max_length=20, choices=Continent.choices, blank=True, null=True)
     
     class Meta:
         ordering = ['name']
+    
+    def clean(self):
+        """Validate eligibility rules."""
+        from django.core.exceptions import ValidationError
+        
+        if self.eligibility == EligibilityType.COUNTRY:
+            if not self.country:
+                raise ValidationError({'country': 'Country must be specified when eligibility is COUNTRY.'})
+            if self.continent:
+                raise ValidationError({'continent': 'Continent should not be specified when eligibility is COUNTRY.'})
+        elif self.eligibility == EligibilityType.CONTINENT:
+            if not self.continent:
+                raise ValidationError({'continent': 'Continent must be specified when eligibility is CONTINENT.'})
+            if self.country:
+                raise ValidationError({'country': 'Country should not be specified when eligibility is CONTINENT.'})
+        elif self.eligibility == EligibilityType.GLOBAL_ALL:
+            if self.country:
+                raise ValidationError({'country': 'Country should not be specified when eligibility is GLOBAL_ALL.'})
+            if self.continent:
+                raise ValidationError({'continent': 'Continent should not be specified when eligibility is GLOBAL_ALL.'})
+        elif self.eligibility == EligibilityType.WORLD_CUP:
+            if self.country:
+                raise ValidationError({'country': 'Country should not be specified when eligibility is WORLD_CUP.'})
+            if self.continent:
+                raise ValidationError({'continent': 'Continent should not be specified when eligibility is WORLD_CUP.'})
+    
+    def save(self, *args, **kwargs):
+        """Override save to call clean validation."""
+        self.full_clean()
+        super().save(*args, **kwargs)
     
     def __str__(self):
         return self.name

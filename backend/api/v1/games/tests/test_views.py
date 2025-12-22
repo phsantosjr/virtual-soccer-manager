@@ -52,9 +52,9 @@ class MatchViewSetTests(TestCase):
         self.assertIn(response.status_code, [status.HTTP_200_OK, status.HTTP_501_NOT_IMPLEMENTED])
 
 
-class MatchResultViewSetTests(TestCase):
+class MatchResultSubmissionTests(TestCase):
     """
-    Tests for MatchResultViewSet endpoints.
+    Tests for Match result submission via MatchViewSet.
     RF-GAME-002: Match Result Entry
     RF-GAME-007: Result Editing and Recalculation
     """
@@ -86,58 +86,39 @@ class MatchResultViewSetTests(TestCase):
         self.test_match_id = 1
     
     # RF-GAME-002: Match Result Entry
-    def test_create_result_unauthenticated(self):
-        """Test creating match result without authentication."""
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
+    def test_submit_result_unauthenticated(self):
+        """Test submitting match result without authentication."""
+        url = f'{self.base_url}{self.test_match_id}/result/'
         response = self.client.post(url, {})
         self.assertIn(response.status_code, [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN])
     
-    def test_create_result_authenticated_admin(self):
-        """Test creating match result with ADMIN user."""
+    def test_submit_result_authenticated_admin(self):
+        """Test submitting match result with ADMIN user."""
         self.client.force_authenticate(user=self.admin_user)
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
-        response = self.client.post(url, {})
-        self.assertIn(response.status_code, [status.HTTP_404_NOT_FOUND, status.HTTP_501_NOT_IMPLEMENTED])
+        url = f'{self.base_url}{self.test_match_id}/result/'
+        response = self.client.post(url, {
+            'score_home': 2,
+            'score_away': 1
+        })
+        self.assertIn(response.status_code, [status.HTTP_404_NOT_FOUND, status.HTTP_200_OK, status.HTTP_201_CREATED])
     
-    def test_create_result_authenticated_moderator(self):
-        """Test creating match result with MODERATOR user."""
+    def test_submit_result_authenticated_moderator(self):
+        """Test submitting match result with MODERATOR user."""
         self.client.force_authenticate(user=self.moderator_user)
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
-        response = self.client.post(url, {})
-        self.assertIn(response.status_code, [status.HTTP_404_NOT_FOUND, status.HTTP_501_NOT_IMPLEMENTED])
+        url = f'{self.base_url}{self.test_match_id}/result/'
+        response = self.client.post(url, {
+            'score_home': 2,
+            'score_away': 1
+        })
+        self.assertIn(response.status_code, [status.HTTP_404_NOT_FOUND, status.HTTP_200_OK, status.HTTP_201_CREATED])
     
-    def test_create_result_authenticated_player(self):
-        """Test creating match result with PLAYER user (should fail - requires ADMIN/MODERATOR)."""
+    def test_submit_result_authenticated_player(self):
+        """Test submitting match result with PLAYER user (should fail - requires ADMIN/MODERATOR)."""
         self.client.force_authenticate(user=self.player_user)
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
-        response = self.client.post(url, {})
-        self.assertIn(response.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND, status.HTTP_501_NOT_IMPLEMENTED])
-    
-    # RF-GAME-007: Result Editing and Recalculation
-    def test_update_result_unauthenticated(self):
-        """Test updating match result without authentication."""
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
-        response = self.client.put(url, {})
-        self.assertIn(response.status_code, [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN])
-    
-    def test_update_result_authenticated_admin(self):
-        """Test updating match result with ADMIN user."""
-        self.client.force_authenticate(user=self.admin_user)
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
-        response = self.client.put(url, {})
-        self.assertIn(response.status_code, [status.HTTP_404_NOT_FOUND, status.HTTP_501_NOT_IMPLEMENTED])
-    
-    def test_update_result_authenticated_moderator(self):
-        """Test updating match result with MODERATOR user (should fail - requires ADMIN)."""
-        self.client.force_authenticate(user=self.moderator_user)
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
-        response = self.client.put(url, {})
-        self.assertIn(response.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND, status.HTTP_501_NOT_IMPLEMENTED])
-    
-    def test_update_result_authenticated_player(self):
-        """Test updating match result with PLAYER user (should fail - requires ADMIN)."""
-        self.client.force_authenticate(user=self.player_user)
-        url = f'{self.base_url}results/{self.test_match_id}/result/'
-        response = self.client.put(url, {})
-        self.assertIn(response.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND, status.HTTP_501_NOT_IMPLEMENTED])
+        url = f'{self.base_url}{self.test_match_id}/result/'
+        response = self.client.post(url, {
+            'score_home': 2,
+            'score_away': 1
+        })
+        self.assertIn(response.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND])
 

@@ -31,15 +31,15 @@ export default function ConfirmModal({
         <Dialog.Panel className="card max-w-md w-full">
           <div className="flex items-start space-x-4">
             <div className={`flex-shrink-0 ${
-              variant === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-primary-600 dark:text-primary-400'
+              variant === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-accent dark:text-accent'
             }`}>
               <ExclamationTriangleIcon className="h-6 w-6" />
             </div>
             <div className="flex-1">
-              <Dialog.Title className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+              <Dialog.Title className="text-xl font-semibold text-black dark:text-white mb-2">
                 {title}
               </Dialog.Title>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <p className="text-gray-600 dark:text-accent/80 mb-6">
                 {message}
               </p>
               <div className="flex justify-end space-x-4">

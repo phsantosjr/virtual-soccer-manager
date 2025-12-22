@@ -29,10 +29,10 @@ export default function ChampionshipList() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 className="text-3xl font-bold text-black dark:text-white">
           Campeonatos
         </h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-gray-600 dark:text-accent/80">
           Lista de todos os campeonatos disponíveis
         </p>
       </div>
@@ -47,20 +47,20 @@ export default function ChampionshipList() {
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center space-x-3">
-                  <div className="bg-primary-100 dark:bg-primary-900 p-2 rounded-lg">
-                    <TrophyIcon className="h-6 w-6 text-primary-600 dark:text-primary-400" />
+                  <div className="bg-accent/20 dark:bg-accent/20 p-2 rounded-lg">
+                    <TrophyIcon className="h-6 w-6 text-accent dark:text-accent" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+                    <h3 className="font-semibold text-lg text-black dark:text-white">
                       {championship.title}
                     </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-gray-500 dark:text-accent/80">
                       {championship.status}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+              <div className="space-y-2 text-sm text-gray-600 dark:text-accent/80">
                 <p>
                   <span className="font-medium">Participantes:</span>{' '}
                   {championship.max_participants}
@@ -79,7 +79,7 @@ export default function ChampionshipList() {
         ) : (
           <div className="col-span-full text-center py-12">
             <TrophyIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-gray-600 dark:text-accent/80">
               Nenhum campeonato encontrado
             </p>
           </div>

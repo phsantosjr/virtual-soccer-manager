@@ -40,19 +40,18 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-3xl font-bold text-black dark:text-white">
             Dashboard
           </h1>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
+          <p className="mt-2 text-gray-600 dark:text-accent/80">
             Gerencie seus campeonatos e acompanhe as competições
           </p>
         </div>
-        {(isAdmin || isModerator) && (
-          <Link to="/championships/new" className="btn-primary flex items-center space-x-2">
-            <PlusIcon className="h-5 w-5" />
-            <span>Novo Campeonato</span>
-          </Link>
-        )}
+        {/* RF-UI-001: Any authenticated user can create championships */}
+        <Link to="/championships/new" className="btn-primary flex items-center space-x-2">
+          <PlusIcon className="h-5 w-5" />
+          <span>Novo Campeonato</span>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -65,20 +64,20 @@ export default function Dashboard() {
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center space-x-3">
-                  <div className="bg-primary-100 dark:bg-primary-900 p-2 rounded-lg">
-                    <TrophyIcon className="h-6 w-6 text-primary-600 dark:text-primary-400" />
+                  <div className="bg-accent/20 dark:bg-accent/20 p-2 rounded-lg">
+                    <TrophyIcon className="h-6 w-6 text-accent dark:text-accent" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
+                    <h3 className="font-semibold text-lg text-black dark:text-white">
                       {championship.title}
                     </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-gray-500 dark:text-accent/80">
                       {championship.status}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+              <div className="space-y-2 text-sm text-gray-600 dark:text-accent/80">
                 <p>
                   <span className="font-medium">Participantes:</span>{' '}
                   {championship.max_participants}
@@ -97,15 +96,14 @@ export default function Dashboard() {
         ) : (
           <div className="col-span-full text-center py-12">
             <TrophyIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-gray-600 dark:text-accent/80 mb-4">
               Nenhum campeonato encontrado
             </p>
-            {(isAdmin || isModerator) && (
-              <Link to="/championships/new" className="btn-primary inline-flex items-center space-x-2">
-                <PlusIcon className="h-5 w-5" />
-                <span>Criar Primeiro Campeonato</span>
-              </Link>
-            )}
+            {/* RF-UI-001: Any authenticated user can create championships */}
+            <Link to="/championships/new" className="btn-primary inline-flex items-center space-x-2">
+              <PlusIcon className="h-5 w-5" />
+              <span>Criar Primeiro Campeonato</span>
+            </Link>
           </div>
         )}
       </div>

@@ -59,10 +59,10 @@ export default function Profile() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 className="text-3xl font-bold text-black dark:text-white">
           Meu Perfil
         </h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-gray-600 dark:text-accent/80">
           Gerencie suas informações pessoais
         </p>
       </div>
@@ -96,7 +96,7 @@ export default function Profile() {
                       setAvatarFile(file)
                     }
                   }}
-                  className="text-sm text-gray-600 dark:text-gray-400"
+                  className="text-sm text-gray-600 dark:text-accent/80"
                 />
                 {avatarFile && (
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">

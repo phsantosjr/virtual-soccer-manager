@@ -35,8 +35,6 @@ if (!auth0Audience) {
   console.warn('   1. Crie uma API no Auth0 Dashboard')
   console.warn('   2. Configure VITE_AUTH0_AUDIENCE com o identifier da API')
   console.warn('   3. Reinicie o servidor e limpe o cache')
-} else {
-  console.log('✅ VITE_AUTH0_AUDIENCE configurado:', auth0Audience)
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

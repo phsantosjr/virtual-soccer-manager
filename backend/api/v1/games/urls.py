@@ -7,7 +7,6 @@ from . import views
 
 router = DefaultRouter()
 router.register(r'', views.MatchViewSet, basename='match')
-router.register(r'results', views.MatchResultViewSet, basename='match-result')
 router.register(r'standings', views.GroupStandingViewSet, basename='group-standing')
 
 urlpatterns = router.urls

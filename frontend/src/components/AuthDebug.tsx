@@ -31,28 +31,15 @@ export default function AuthDebug() {
   // Log de debug (apenas em desenvolvimento)
   useEffect(() => {
     if (import.meta.env.DEV) {
-      console.log('🔐 Auth Debug Info:')
-      console.log('  - isAuthenticated:', isAuthenticated)
-      console.log('  - isLoading:', isLoading)
-      console.log('  - user:', user)
-      console.log('  - error:', error)
-      
       if (isAuthenticated && user) {
         getAccessTokenSilently()
           .then((token) => {
-            console.log('  - token (primeiros 30 chars):', token.substring(0, 30) + '...')
-            console.log('  - token length:', token.length)
-            
             // Decodificar token JWT (apenas para debug)
             try {
               const parts = token.split('.')
               if (parts.length === 3) {
                 const header = JSON.parse(atob(parts[0]))
                 const payload = JSON.parse(atob(parts[1]))
-                
-                console.log('  - token header:', header)
-                console.log('  - token payload:', payload)
-                console.log('  - roles no token:', payload['https://vsm.app/roles'] || 'Nenhuma role encontrada')
                 
                 // Verificar algoritmo
                 if (header.alg === 'dir') {
@@ -63,18 +50,13 @@ export default function AuthDebug() {
                   console.error('     3. Limpe o cache: localStorage.clear(); window.location.reload()')
                   console.error('     4. Faça logout e login novamente')
                 } else if (header.alg === 'RS256') {
-                  console.log('  ✅ Token usa algoritmo RS256 (correto)')
-                  if (header.kid) {
-                    console.log('  ✅ Token tem kid:', header.kid)
-                  } else {
+                  if (!header.kid) {
                     console.warn('  ⚠️ Token não tem kid')
                   }
                 }
                 
                 // Verificar audience
-                if (payload.aud) {
-                  console.log('  ✅ Token tem audience:', payload.aud)
-                } else {
+                if (!payload.aud) {
                   console.warn('  ⚠️ Token não tem audience - configure VITE_AUTH0_AUDIENCE')
                 }
               }

@@ -24,6 +24,8 @@ class ParticipantCreateSerializer(serializers.Serializer):
     rank_level = serializers.IntegerField(min_value=1, max_value=5)
     team_id = serializers.IntegerField()
     email = serializers.EmailField(required=False, allow_blank=True)
+    first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
+    last_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
     enviar_convite = serializers.BooleanField(default=False)
 
 

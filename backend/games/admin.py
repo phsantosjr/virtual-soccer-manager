@@ -1,20 +1,25 @@
 from django.contrib import admin
-from .models import Match, MatchResult, GroupStanding
+from .models import Match, GroupStanding
 
 
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
-    list_display = ['championship', 'stage', 'group_name', 'player_home', 'player_away', 'status', 'round_number']
-    list_filter = ['stage', 'status', 'championship']
+    list_display = ['championship', 'stage', 'group_name', 'player_home', 'player_away', 'status', 'round_number', 
+                    'score_home', 'score_away', 'penalty_score_home', 'penalty_score_away', 'is_walkover', 'reported_at']
+    list_filter = ['stage', 'status', 'championship', 'is_walkover']
     search_fields = ['championship__title', 'player_home__team_name', 'player_away__team_name']
-    readonly_fields = ['created_at', 'updated_at']
-
-
-@admin.register(MatchResult)
-class MatchResultAdmin(admin.ModelAdmin):
-    list_display = ['match', 'score_home', 'score_away', 'is_walkover', 'reported_by', 'reported_at']
-    list_filter = ['is_walkover', 'reported_at']
-    readonly_fields = ['reported_at']
+    readonly_fields = ['created_at', 'updated_at', 'reported_at']
+    fieldsets = (
+        ('Match Information', {
+            'fields': ('championship', 'stage', 'group_name', 'player_home', 'player_away', 'round_number', 'status', 'scheduled_time')
+        }),
+        ('Result', {
+            'fields': ('score_home', 'score_away', 'penalty_score_home', 'penalty_score_away', 'is_walkover', 'reported_by', 'reported_at')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at')
+        }),
+    )
 
 
 @admin.register(GroupStanding)

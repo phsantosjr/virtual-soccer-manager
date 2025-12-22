@@ -9,5 +9,7 @@ from . import views
 router = DefaultRouter()
 router.register(r'', views.ChampionshipViewSet, basename='championship')
 
-urlpatterns = router.urls
+urlpatterns = router.urls + [
+    path('<uuid:championship_id>/participants/<int:participant_id>/', views.delete_participant, name='championship-participant-delete'),
+]
 
